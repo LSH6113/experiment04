@@ -11,7 +11,11 @@ def make_record(call):
         end_ms = call.end_ms if call.end_ms is not None else call.start_ms
         duration_ms = max(0, end_ms - call.answer_ms)
 
-    callee = call.called if call.called is not None else call.digits
+    callee = getattr(call, "callee", None)
+    if callee is None:
+        callee = getattr(call, "called", None)
+    if callee is None:
+        callee = call.digits
 
     return {
         "call_id": call.call_id,
@@ -40,7 +44,7 @@ def summarize(calls, records, owners):
         if reason:
             reasons[reason] = reasons.get(reason, 0) + 1
 
-    trunks_used = len({key for key, owner in owners.items() if str(owner).startswith("trunk:")})
+    trunks_used = len({key for key in owners if str(key).startswith("trunk:")})
 
     return {
         "attempts": attempts,
